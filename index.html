@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marine — Chasseur Immobilier</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1e1a17;
+  --paper: #f9f6f1;
+  --cream: #f0ebe2;
+  --accent: #a8522a;
+  --accent-light: #f5e3d8;
+  --accent-xlight: #fdf7f4;
+  --muted: #9a9089;
+  --line: #e0d8ce;
+  --white: #fffefb;
+  --green: #2d5a3d;
+  --green-light: #eaf2ec;
+  --red-light: #faeaea;
+  --red: #9e2a2a;
+  --gold: #b8924a;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Jost',sans-serif; font-weight:300; background:var(--paper); color:var(--ink); min-height:100vh; letter-spacing:0.01em; }
+
+/* HEADER */
+header {
+  background:var(--ink); color:var(--paper);
+  padding:20px 48px; display:flex; align-items:center; justify-content:space-between;
+  position:sticky; top:0; z-index:200;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.brand { font-family:'Cormorant Garamond',serif; font-size:20px; letter-spacing:0.04em; font-weight:400; }
+.brand span { color:var(--gold); font-style:italic; font-weight:400; }
+.step-dots { display:flex; gap:7px; align-items:center; }
+.step-dot { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,0.2); transition:all 0.3s; }
+.step-dot.active { background:var(--accent); transform:scale(1.5); }
+.step-dot.done { background:rgba(255,255,255,0.7); }
+
+.progress-bar { height:3px; background:var(--line); position:sticky; top:65px; z-index:199; }
+.progress-fill { height:100%; background:var(--accent); transition:width 0.5s cubic-bezier(.4,0,.2,1); width:0%; }
+
+.container { max-width:860px; margin:0 auto; padding:56px 32px 120px; }
+
+/* SECTIONS */
+.section { display:none; animation:fadeUp 0.4s ease; }
+.section.active { display:block; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+.section-label { font-size:10px; font-weight:500; letter-spacing:0.2em; text-transform:uppercase; color:var(--accent); margin-bottom:12px; }
+.section-title { font-family:'Cormorant Garamond',serif; font-size:38px; line-height:1.12; letter-spacing:0.01em; margin-bottom:10px; font-weight:400; }
+.section-title em { font-style:italic; color:var(--accent); }
+.section-desc { font-size:14px; font-weight:300; color:var(--muted); line-height:1.7; margin-bottom:44px; max-width:540px; }
+
+/* FIELDS */
+.field-group { margin-bottom:28px; }
+.field-label { font-size:11px; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink); margin-bottom:9px; display:flex; align-items:center; gap:5px; }
+.req { color:var(--accent); font-size:15px; line-height:1; }
+.hint { font-size:12px; color:var(--muted); margin-top:5px; line-height:1.5; }
+
+input[type=text],input[type=email],input[type=tel],input[type=number],textarea,select {
+  width:100%; padding:13px 17px; background:var(--white);
+  border:1px solid var(--line); border-radius:4px;
+  font-family:'Jost',sans-serif; font-size:14px; font-weight:300; color:var(--ink);
+  transition:border-color 0.2s,box-shadow 0.2s; outline:none; -webkit-appearance:none;
+}
+input:focus,textarea:focus,select:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-light); }
+textarea { resize:vertical; min-height:84px; line-height:1.6; }
+select { cursor:pointer; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239a9089' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 15px center; padding-right:38px; }
+
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+.sep { height:1px; background:var(--line); margin:36px 0; }
+
+/* CHIPS */
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chip {
+  padding:8px 18px; background:var(--white); border:1px solid var(--line);
+  border-radius:2px; font-size:12px; font-weight:400; color:var(--ink);
+  cursor:pointer; transition:all 0.18s; user-select:none; white-space:nowrap;
+  letter-spacing:0.03em;
+}
+.chip:hover { border-color:var(--accent); color:var(--accent); background:var(--accent-xlight); }
+.chip.selected { background:var(--accent); border-color:var(--accent); color:var(--white); font-weight:500; }
+
+/* DPE */
+.dpe-chips { display:flex; gap:8px; flex-wrap:wrap; }
+.dpe-chip {
+  width:48px; height:48px; display:flex; align-items:center; justify-content:center;
+  border-radius:3px; font-family:'Cormorant Garamond',serif; font-weight:500; font-size:19px; cursor:pointer;
+  transition:all 0.2s; border:2px solid transparent; color:var(--white);
+}
+.dpe-chip[data-dpe="A"]{background:#2e7d32}
+.dpe-chip[data-dpe="B"]{background:#558b2f}
+.dpe-chip[data-dpe="C"]{background:#9e9d24}
+.dpe-chip[data-dpe="D"]{background:#f9a825;color:var(--ink)}
+.dpe-chip[data-dpe="E"]{background:#ef6c00}
+.dpe-chip[data-dpe="F"]{background:#d84315}
+.dpe-chip[data-dpe="G"]{background:#b71c1c}
+.dpe-chip.selected { border-color:var(--ink); transform:scale(1.1); box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+.dpe-chip:not(.selected) { opacity:0.35; }
+.dpe-chip:hover { opacity:1; }
+
+/* NAV */
+.nav-bar {
+  position:fixed; bottom:0; left:0; right:0;
+  background:var(--paper); border-top:1px solid var(--line);
+  padding:18px 48px; display:flex; justify-content:space-between; align-items:center; z-index:300;
+}
+.btn { padding:13px 32px; border-radius:3px; font-family:'Jost',sans-serif; font-size:12px; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; border:none; transition:all 0.2s; }
+.btn-ghost { background:transparent; color:var(--muted); border:1px solid var(--line); }
+.btn-ghost:hover { border-color:var(--ink); color:var(--ink); }
+.btn-primary { background:var(--accent); color:var(--white); }
+.btn-primary:hover { background:#8f4422; transform:translateY(-1px); box-shadow:0 6px 20px rgba(168,82,42,0.3); }
+.btn-primary:disabled { background:var(--line); color:var(--muted); cursor:not-allowed; transform:none; box-shadow:none; }
+.nav-step-label { font-size:11px; color:var(--muted); text-align:center; letter-spacing:0.06em; }
+.nav-step-label strong { color:var(--ink); font-weight:500; }
+
+/* ══ SYNTHÈSE + RECHERCHE ══ */
+.synth-header {
+  background:var(--ink); color:var(--paper); border-radius:8px;
+  padding:36px 44px; margin-bottom:28px; position:relative; overflow:hidden;
+}
+.synth-header::before {
+  content:''; position:absolute; top:-60px; right:-60px;
+  width:200px; height:200px; border-radius:50%; background:rgba(184,146,74,0.12);
+}
+.synth-header .tag { font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin-bottom:12px; }
+.synth-header h2 { font-family:'Cormorant Garamond',serif; font-size:28px; letter-spacing:0.02em; margin-bottom:6px; font-weight:400; }
+.synth-header .meta { font-size:12px; font-weight:300; color:rgba(249,246,241,0.4); margin-top:18px; padding-top:18px; border-top:1px solid rgba(255,255,255,0.08); display:flex; gap:20px; flex-wrap:wrap; }
+
+/* Tabs */
+.tabs { display:flex; gap:0; border:1px solid var(--line); border-radius:4px; overflow:hidden; margin-bottom:32px; background:var(--paper); }
+.tab-btn { flex:1; padding:13px 20px; font-family:'Jost',sans-serif; font-size:11px; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; border:none; background:transparent; color:var(--muted); transition:all 0.2s; border-right:1px solid var(--line); }
+.tab-btn:last-child { border-right:none; }
+.tab-btn.active { background:var(--accent); color:var(--white); }
+.tab-pane { display:none; }
+.tab-pane.active { display:block; animation:fadeUp 0.3s ease; }
+
+/* ── Indicateur de progression recherche ── */
+.search-loader {
+  background:var(--white); border:1px solid var(--line); border-radius:8px;
+  padding:36px 40px; margin-bottom:24px; display:none;
+}
+.search-loader.active { display:block; animation:fadeUp 0.4s ease; }
+
+.loader-top {
+  display:flex; align-items:center; gap:16px; margin-bottom:28px;
+}
+.loader-orb {
+  width:48px; height:48px; border-radius:50%; flex-shrink:0;
+  background:var(--accent-light);
+  display:flex; align-items:center; justify-content:center;
+  position:relative;
+}
+.loader-orb::after {
+  content:'';
+  position:absolute; inset:-4px;
+  border-radius:50%;
+  border:2px solid transparent;
+  border-top-color:var(--accent);
+  border-right-color:var(--accent);
+  animation:spin 1s linear infinite;
+}
+.loader-orb.done::after { display:none; }
+.loader-orb.done { background:var(--green-light); }
+.loader-orb-icon { font-size:20px; z-index:1; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+.loader-title { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:400; letter-spacing:0.01em; }
+.loader-subtitle { font-size:13px; font-weight:300; color:var(--muted); margin-top:3px; }
+
+/* Barre de progression globale */
+.loader-global-bar {
+  height:3px; background:var(--cream); border-radius:100px; margin-bottom:28px; overflow:hidden;
+}
+.loader-global-fill {
+  height:100%; background:var(--accent);
+  border-radius:100px;
+  width:0%;
+  transition:width 0.7s cubic-bezier(.4,0,.2,1);
+}
+
+/* Étapes */
+.loader-steps { display:flex; flex-direction:column; gap:0; }
+.loader-step {
+  display:flex; align-items:flex-start; gap:16px;
+  padding:12px 0;
+  border-bottom:1px solid var(--cream);
+  position:relative;
+}
+.loader-step:last-child { border-bottom:none; }
+
+.step-icon-wrap {
+  width:34px; height:34px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:15px;
+  background:var(--cream); color:var(--muted);
+  transition:all 0.4s;
+  position:relative; z-index:1;
+}
+.loader-step.active .step-icon-wrap {
+  background:var(--accent-light); color:var(--accent);
+  box-shadow:0 0 0 4px rgba(196,98,45,0.12);
+}
+.loader-step.active .step-icon-wrap::after {
+  content:'';
+  position:absolute; inset:-3px; border-radius:50%;
+  border:2px solid transparent;
+  border-top-color:var(--accent);
+  animation:spin 0.9s linear infinite;
+}
+.loader-step.done .step-icon-wrap {
+  background:var(--green-light); color:var(--green);
+  box-shadow:none;
+}
+.loader-step.done .step-icon-wrap::after { display:none; }
+
+.step-content { flex:1; padding-top:6px; }
+.step-label {
+  font-size:14px; font-weight:500; color:var(--muted);
+  transition:color 0.3s;
+}
+.loader-step.active .step-label { color:var(--ink); }
+.loader-step.done .step-label { color:var(--muted); }
+.step-detail {
+  font-size:12px; color:var(--accent); margin-top:2px;
+  min-height:16px; transition:opacity 0.3s;
+}
+.loader-step:not(.active) .step-detail { opacity:0; }
+
+.step-check {
+  font-size:14px; color:var(--green);
+  opacity:0; transition:opacity 0.3s; padding-top:8px;
+}
+.loader-step.done .step-check { opacity:1; }
+
+/* Petites particules animées pendant le loading */
+@keyframes float1 { 0%,100%{transform:translateY(0) scale(1);opacity:0.6} 50%{transform:translateY(-8px) scale(1.2);opacity:1} }
+@keyframes float2 { 0%,100%{transform:translateY(0) scale(1);opacity:0.4} 50%{transform:translateY(-6px) scale(1.1);opacity:0.9} }
+.orb-dot { width:6px; height:6px; border-radius:50%; background:var(--accent); display:inline-block; }
+.orb-dot:nth-child(1){animation:float1 1.2s ease-in-out infinite}
+.orb-dot:nth-child(2){animation:float2 1.2s ease-in-out infinite 0.2s}
+.orb-dot:nth-child(3){animation:float1 1.2s ease-in-out infinite 0.4s}
+
+/* AI response — rapport structuré */
+.ai-output { margin-bottom:20px; }
+.ai-output.loading {
+  background:var(--white); border:1.5px solid var(--line); border-radius:12px;
+  padding:28px 32px; color:var(--muted); font-style:italic; font-size:14px;
+}
+
+/* Sections du rapport */
+.rp-section {
+  background:var(--white); border:1.5px solid var(--line); border-radius:14px;
+  margin-bottom:16px; overflow:hidden;
+  animation:fadeUp 0.4s ease;
+}
+.rp-section-head {
+  display:flex; align-items:center; gap:12px;
+  padding:18px 24px; background:var(--cream);
+  border-bottom:1px solid var(--line);
+}
+.rp-section-icon { font-size:18px; flex-shrink:0; }
+.rp-section-title { font-family:'DM Serif Display',serif; font-size:16px; letter-spacing:-0.01em; color:var(--ink); }
+.rp-section-body { padding:22px 26px; font-size:14px; line-height:1.8; color:var(--ink); }
+
+/* Quartier cards */
+.quartier-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:4px; }
+.quartier-card { background:var(--paper); border:1px solid var(--line); border-radius:4px; padding:16px 18px; }
+.quartier-name { font-family:'Cormorant Garamond',serif; font-weight:500; font-size:15px; color:var(--ink); margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; }
+.tension-badge { font-size:10px; font-weight:500; padding:3px 9px; border-radius:2px; letter-spacing:0.05em; }
+.tension-high  { background:var(--red-light); color:var(--red); }
+.tension-med   { background:#fef3e2; color:#8a5a00; }
+.tension-low   { background:var(--green-light); color:var(--green); }
+.quartier-row  { display:flex; gap:8px; font-size:12px; font-weight:300; color:var(--muted); margin-top:5px; align-items:flex-start; }
+.quartier-row strong { color:var(--ink); font-weight:500; min-width:64px; flex-shrink:0; }
+
+/* Budget table */
+.budget-table { width:100%; border-collapse:collapse; margin-top:8px; }
+.budget-table th { font-size:10px; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); padding:8px 12px; text-align:left; border-bottom:1px solid var(--line); }
+.budget-table td { padding:10px 12px; border-bottom:1px solid var(--cream); font-size:13px; font-weight:300; vertical-align:top; }
+.budget-table tr:last-child td { border-bottom:none; }
+.budget-table tr:hover td { background:var(--accent-xlight); }
+.budget-ok  { color:var(--green); font-weight:500; }
+.budget-mid { color:#7a4a00; font-weight:500; }
+.budget-bad { color:var(--red); font-weight:500; }
+
+/* Requêtes */
+.requete-list { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+.requete-item {
+  background:var(--paper); border:1px solid var(--line); border-radius:3px;
+  padding:10px 16px; font-size:13px; font-family:'Courier New', monospace;
+  color:var(--ink); display:flex; align-items:center; gap:12px;
+}
+.requete-num { font-size:11px; font-weight:500; color:var(--accent); min-width:18px; font-family:'Jost',sans-serif; }
+
+/* Alternatives */
+.alt-grid { display:flex; flex-direction:column; gap:10px; margin-top:4px; }
+.alt-card { background:var(--paper); border:1px solid var(--line); border-radius:4px; padding:16px 18px; display:flex; gap:14px; align-items:flex-start; }
+.alt-name { font-family:'Cormorant Garamond',serif; font-weight:500; font-size:16px; color:var(--ink); margin-bottom:3px; }
+.alt-price { font-size:12px; color:var(--accent); font-weight:500; letter-spacing:0.03em; }
+.alt-desc { font-size:13px; font-weight:300; color:var(--muted); line-height:1.6; margin-top:5px; }
+
+/* Vigilance */
+.vigilance-list { display:flex; flex-direction:column; gap:8px; margin-top:4px; }
+.vigilance-item { display:flex; gap:10px; align-items:flex-start; padding:11px 16px; background:var(--accent-xlight); border-radius:3px; border-left:2px solid var(--accent); font-size:13px; font-weight:300; line-height:1.6; color:var(--ink); }
+
+/* Texte riche */
+.rp-para { margin-bottom:10px; font-size:14px; font-weight:300; line-height:1.8; }
+.rp-para:last-child { margin-bottom:0; }
+.rp-bold { font-weight:500; color:var(--ink); }
+.rp-highlight { background:var(--accent-light); padding:1px 6px; border-radius:2px; font-weight:500; color:var(--accent); font-size:13px; }
+
+/* Rapport sections */
+.rp-section { background:var(--white); border:1px solid var(--line); border-radius:6px; margin-bottom:14px; overflow:hidden; animation:fadeUp 0.4s ease; }
+.rp-section-head { display:flex; align-items:center; gap:12px; padding:16px 22px; background:var(--cream); border-bottom:1px solid var(--line); }
+.rp-section-icon { font-size:16px; flex-shrink:0; }
+.rp-section-title { font-family:'Cormorant Garamond',serif; font-size:17px; font-weight:400; letter-spacing:0.02em; color:var(--ink); }
+.rp-section-body { padding:20px 24px; font-size:14px; font-weight:300; line-height:1.8; color:var(--ink); }
+
+/* Zone coller annonce */
+.coller-zone {
+  background:var(--white); border:1.5px dashed var(--line); border-radius:6px;
+  padding:28px 32px; margin-bottom:20px; transition:border-color 0.2s;
+}
+.coller-zone:focus-within { border-color:var(--accent); }
+.coller-zone label { font-size:11px; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink); display:block; margin-bottom:12px; }
+.coller-zone textarea { min-height:130px; background:var(--paper); border:1px solid var(--line); font-size:13px; font-weight:300; line-height:1.7; }
+.coller-actions { display:flex; gap:10px; margin-top:14px; justify-content:flex-end; }
+
+/* Rapport synthèse cards */
+.rc { background:var(--white); border:1px solid var(--line); border-radius:6px; margin-bottom:14px; overflow:hidden; }
+.rc-head { padding:14px 22px; background:var(--cream); border-bottom:1px solid var(--line); display:flex; align-items:center; gap:9px; }
+.rc-head h3 { font-family:'Cormorant Garamond',serif; font-size:16px; font-weight:400; letter-spacing:0.02em; }
+.rc-body { padding:18px 22px; }
+.rc-row { display:flex; justify-content:space-between; align-items:flex-start; padding:7px 0; border-bottom:1px solid var(--cream); gap:14px; }
+.rc-row:last-child { border-bottom:none; }
+.rk { font-size:11px; font-weight:500; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); min-width:160px; flex-shrink:0; padding-top:2px; }
+.rv { font-size:13px; font-weight:400; color:var(--ink); text-align:right; flex:1; line-height:1.5; }
+
+.crit { display:inline-block; padding:3px 10px; border-radius:2px; font-size:11px; font-weight:500; margin:2px; letter-spacing:0.04em; }
+.crit-must { background:var(--red-light); color:var(--red); }
+.crit-want { background:var(--green-light); color:var(--green); }
+
+/* Liens SeLoger / LBC */
+.links-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:24px; }
+.link-card {
+  background:var(--white); border:1px solid var(--line); border-radius:4px;
+  padding:18px 20px; text-decoration:none; color:var(--ink);
+  transition:all 0.2s; display:flex; flex-direction:column; gap:5px;
+}
+.link-card:hover { border-color:var(--accent); box-shadow:0 4px 18px rgba(168,82,42,0.12); transform:translateY(-1px); }
+.link-card .lc-logo { font-size:20px; }
+.link-card .lc-name { font-size:14px; font-weight:500; }
+.link-card .lc-url { font-size:11px; color:var(--muted); }
+.link-card .lc-badge { font-size:10px; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent); font-weight:500; margin-top:3px; }
+
+/* ══ FICHES BIENS ══ */
+.fiche-bien {
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:6px;
+  overflow:hidden;
+  margin-bottom:20px;
+  break-inside:avoid;
+  transition:box-shadow 0.2s;
+}
+.fiche-bien:hover { box-shadow:0 6px 24px rgba(30,26,23,0.08); }
+
+.fiche-photo-row {
+  display:grid;
+  grid-template-columns:280px 1fr;
+}
+.fiche-photo {
+  width:280px; height:200px;
+  object-fit:cover;
+  display:block;
+  background:var(--cream);
+}
+.fiche-photo-placeholder {
+  width:280px; height:200px;
+  background:var(--cream);
+  display:flex; align-items:center; justify-content:center;
+  font-size:40px; color:var(--line);
+}
+.fiche-main {
+  padding:20px 24px;
+  display:flex; flex-direction:column; gap:10px;
+}
+.fiche-header {
+  display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+}
+.fiche-titre {
+  font-family:'Cormorant Garamond',serif;
+  font-size:18px; font-weight:400; color:var(--ink);
+  line-height:1.3;
+}
+.fiche-source-badge {
+  font-size:10px; font-weight:500; letter-spacing:0.1em; text-transform:uppercase;
+  padding:4px 10px; border-radius:2px;
+  background:var(--cream); color:var(--muted);
+  white-space:nowrap; flex-shrink:0;
+}
+.fiche-prix {
+  font-family:'Cormorant Garamond',serif;
+  font-size:26px; font-weight:500; color:var(--accent);
+  line-height:1;
+}
+.fiche-prix-m2 {
+  font-size:12px; font-weight:300; color:var(--muted); margin-top:2px;
+}
+.fiche-meta-row {
+  display:flex; gap:16px; flex-wrap:wrap;
+}
+.fiche-meta-item {
+  font-size:12px; font-weight:400; color:var(--ink2);
+  display:flex; align-items:center; gap:4px;
+}
+.fiche-meta-item span { color:var(--muted); }
+
+/* Score bar */
+.fiche-score-row {
+  display:flex; align-items:center; gap:12px;
+}
+.score-ring {
+  width:44px; height:44px; flex-shrink:0;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; font-weight:500;
+}
+.score-9, .score-10 { background:#eaf2ec; color:var(--green); }
+.score-7, .score-8  { background:#f0f7ee; color:#3a7a4a; }
+.score-5, .score-6  { background:#fef3e2; color:#7a4a00; }
+.score-1,.score-2,.score-3,.score-4 { background:var(--red-light); color:var(--red); }
+
+.score-bar-wrap { flex:1; }
+.score-bar-label {
+  display:flex; justify-content:space-between;
+  font-size:11px; font-weight:500; letter-spacing:0.06em; text-transform:uppercase;
+  color:var(--muted); margin-bottom:5px;
+}
+.score-bar-track {
+  height:4px; background:var(--cream); border-radius:100px; overflow:hidden;
+}
+.score-bar-fill {
+  height:100%; border-radius:100px;
+  background:var(--green); transition:width 0.8s ease;
+}
+
+/* Critères matching */
+.fiche-criteres {
+  display:flex; flex-wrap:wrap; gap:5px;
+}
+.critere-tag {
+  font-size:11px; padding:3px 9px; border-radius:2px; font-weight:400;
+}
+.critere-ok   { background:var(--green-light); color:var(--green); }
+.critere-warn { background:#fef3e2; color:#7a4a00; }
+.critere-nok  { background:var(--red-light); color:var(--red); }
+
+/* Descriptif */
+.fiche-desc {
+  font-size:13px; font-weight:300; color:var(--muted);
+  line-height:1.7; display:-webkit-box;
+  -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+}
+
+/* Footer fiche */
+.fiche-footer {
+  display:grid; grid-template-columns:1fr 1fr 1fr;
+  border-top:1px solid var(--cream);
+  padding:0;
+}
+.fiche-footer-cell {
+  padding:14px 18px;
+  border-right:1px solid var(--cream);
+  font-size:12px;
+}
+.fiche-footer-cell:last-child { border-right:none; }
+.fiche-footer-label {
+  font-size:10px; font-weight:500; letter-spacing:0.1em; text-transform:uppercase;
+  color:var(--muted); margin-bottom:4px;
+}
+.fiche-footer-value { font-weight:400; color:var(--ink); font-size:13px; line-height:1.4; }
+.fiche-footer-value a {
+  color:var(--accent); text-decoration:none; font-weight:500;
+}
+.fiche-footer-value a:hover { text-decoration:underline; }
+
+/* Recommandation */
+.reco-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:11px; font-weight:500; letter-spacing:0.06em;
+  padding:6px 14px; border-radius:2px; margin-top:2px;
+}
+.reco-prio   { background:var(--accent); color:var(--white); }
+.reco-watch  { background:#fef3e2; color:#7a4a00; }
+.reco-skip   { background:var(--cream); color:var(--muted); }
+
+/* DVF / Pappers links */
+.ext-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+.ext-link {
+  font-size:11px; font-weight:500; letter-spacing:0.06em; text-transform:uppercase;
+  padding:5px 12px; border-radius:2px; border:1px solid var(--line);
+  color:var(--ink); text-decoration:none; transition:all 0.15s;
+  display:inline-flex; align-items:center; gap:5px;
+}
+.ext-link:hover { border-color:var(--accent); color:var(--accent); }
+
+@media(max-width:640px){
+  .fiche-photo-row { grid-template-columns:1fr; }
+  .fiche-photo, .fiche-photo-placeholder { width:100%; height:160px; }
+  .fiche-footer { grid-template-columns:1fr 1fr; }
+}
+
+@media print {
+  #selection-cta, #selection-loader, #pdf-bar { display:none !important; }
+  .fiche-bien { break-inside:avoid; box-shadow:none !important; border:1px solid #ddd !important; }
+  .fiche-photo { height:160px !important; }
+}
+
+  header { padding:18px 20px; }
+  .container { padding:36px 18px 100px; }
+  .nav-bar { padding:14px 20px; }
+  .grid-2,.grid-3,.links-grid,.quartier-grid { grid-template-columns:1fr; }
+  .section-title { font-size:30px; }
+  .synth-header { padding:26px 22px; }
+  .tabs { flex-direction:column; }
+  .tab-btn { border-right:none; border-bottom:1px solid var(--line); }
+  .tab-btn:last-child { border-bottom:none; }
+}
+
+@media print {
+  /* Masquer tout sauf le rapport */
+  header, .progress-bar, .nav-bar, .tabs,
+  #searchCta, #searchLoader, #liens-directs,
+  #biens-container, #tab-annonce, #tab-synthese,
+  #pdf-bar, .tab-btn, .coller-zone, .coller-actions { display:none !important; }
+
+  body { background:white; font-size:11pt; }
+  .container { padding:0; max-width:100%; }
+  .section { display:none !important; }
+  #sec-results { display:block !important; }
+  .tab-pane { display:none !important; }
+  #tab-recherche { display:block !important; }
+  .ai-output { display:block !important; border:none !important; padding:0 !important; }
+
+  /* En-tête PDF */
+  .synth-header { border-radius:0 !important; margin-bottom:16px !important; padding:24px 28px !important; }
+
+  /* Cards rapport */
+  .rp-section { break-inside:avoid; border:1px solid #ddd !important; margin-bottom:10px !important; }
+  .rp-section-head { background:#f5f2ec !important; padding:12px 18px !important; }
+  .rp-section-body { padding:14px 18px !important; }
+
+  /* Quartier grid en 2 colonnes */
+  .quartier-grid { grid-template-columns:1fr 1fr !important; gap:8px !important; }
+  .quartier-card { break-inside:avoid; }
+
+  /* Forcer les couleurs à l'impression */
+  * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+
+  /* Marges page */
+  @page { margin:1.5cm 2cm; size:A4 portrait; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Marine <span>Chasseur</span></div>
+  <div style="display:flex;align-items:center;gap:14px">
+    <button id="btnDemo" onclick="modeDemo()" style="padding:6px 16px;background:rgba(184,146,74,0.15);border:1px solid rgba(184,146,74,0.35);color:#c9a84c;border-radius:2px;font-family:'Jost',sans-serif;font-size:11px;font-weight:500;cursor:pointer;letter-spacing:0.1em;text-transform:uppercase;transition:all 0.2s">Démo</button>
+    <div class="step-dots" id="stepDots"></div>
+  </div>
+</header>
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="container">
+
+<!-- ══ 0 — Identité ══ -->
+<div class="section active" id="sec0">
+  <div class="section-label">Étape 1 / 4</div>
+  <div class="section-title">Qui est<br><em>votre client ?</em></div>
+  <div class="section-desc">Informations de base pour personnaliser la recherche et le rapport.</div>
+  <div class="grid-2">
+    <div class="field-group"><div class="field-label">Prénom <span class="req">*</span></div><input type="text" id="prenom" placeholder="Jean"></div>
+    <div class="field-group"><div class="field-label">Nom <span class="req">*</span></div><input type="text" id="nom" placeholder="Dupont"></div>
+  </div>
+  <div class="grid-2">
+    <div class="field-group"><div class="field-label">Email</div><input type="email" id="email" placeholder="jean@email.com"></div>
+    <div class="field-group"><div class="field-label">Téléphone</div><input type="tel" id="tel" placeholder="06 XX XX XX XX"></div>
+  </div>
+  <div class="sep"></div>
+  <div class="field-group">
+    <div class="field-label">Profil du projet <span class="req">*</span></div>
+    <div class="chips">
+      <div class="chip" data-group="profil" data-val="Résidence principale">🏠 Résidence principale</div>
+      <div class="chip" data-group="profil" data-val="Résidence secondaire">🌊 Résidence secondaire</div>
+      <div class="chip" data-group="profil" data-val="Investissement locatif">📈 Investissement locatif</div>
+      <div class="chip" data-group="profil" data-val="Investissement patrimonial">🏛️ Investissement patrimonial</div>
+    </div>
+  </div>
+  <div class="field-group">
+    <div class="field-label">Date du rendez-vous</div>
+    <input type="text" id="date-rdv" placeholder="jj/mm/aaaa" style="max-width:200px">
+  </div>
+</div>
+
+<!-- ══ 1 — Localisation ══ -->
+<div class="section" id="sec1">
+  <div class="section-label">Étape 2 / 4</div>
+  <div class="section-title">La<br><em>localisation</em></div>
+  <div class="section-desc">Quartiers cibles et contraintes géographiques.</div>
+  <div class="field-group">
+    <div class="field-label">Quartiers prioritaires <span class="req">*</span></div>
+    <textarea id="q-prio" placeholder="Ex : Chartrons, Saint-Pierre, Pey-Berland, Nansouty..."></textarea>
+  </div>
+  <div class="grid-2">
+    <div class="field-group"><div class="field-label">Quartiers acceptables</div><textarea id="q-ok" placeholder="Ex : Victoire, Capucins..." style="min-height:70px"></textarea></div>
+    <div class="field-group"><div class="field-label">Quartiers exclus</div><textarea id="q-non" placeholder="Ex : Bacalan (actuellement)..." style="min-height:70px"></textarea></div>
+  </div>
+  <div class="field-group">
+    <div class="field-label">Contraintes de proximité</div>
+    <div class="chips">
+      <div class="chip multi" data-group="prox" data-val="Écoles / crèches">🎓 Écoles</div>
+      <div class="chip multi" data-group="prox" data-val="Transports en commun">🚌 Transports</div>
+      <div class="chip multi" data-group="prox" data-val="Commerces">🛒 Commerces</div>
+      <div class="chip multi" data-group="prox" data-val="Parcs / espaces verts">🌳 Parcs</div>
+      <div class="chip multi" data-group="prox" data-val="Centre-ville">🏙️ Centre-ville</div>
+      <div class="chip multi" data-group="prox" data-val="Gare / TGV">🚆 Gare TGV</div>
+      <div class="chip multi" data-group="prox" data-val="Bords de Garonne">🌊 Garonne</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 2 — Bien ══ -->
+<div class="section" id="sec2">
+  <div class="section-label">Étape 3 / 4</div>
+  <div class="section-title">Le bien<br><em>idéal</em></div>
+  <div class="section-desc">Surface, budget, type, état et diagnostic énergétique.</div>
+  <div class="field-group">
+    <div class="field-label">Type de bien <span class="req">*</span></div>
+    <div class="chips">
+      <div class="chip multi" data-group="type" data-val="Appartement">Appartement</div>
+      <div class="chip multi" data-group="type" data-val="Maison">Maison</div>
+      <div class="chip multi" data-group="type" data-val="Loft / atypique">Loft / atypique</div>
+      <div class="chip multi" data-group="type" data-val="Immeuble entier">Immeuble entier</div>
+    </div>
+  </div>
+  <div class="grid-3">
+    <div class="field-group"><div class="field-label">Surface min (m²)</div><input type="number" id="surf-min" placeholder="60" min="0"></div>
+    <div class="field-group"><div class="field-label">Surface max (m²)</div><input type="number" id="surf-max" placeholder="120" min="0"></div>
+    <div class="field-group"><div class="field-label">Pièces min</div>
+      <select id="pieces"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6+</option></select>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="field-group"><div class="field-label">Budget maximum <span class="req">*</span></div><input type="number" id="budget-max" placeholder="450000"><div class="hint">En €, hors frais de notaire</div></div>
+    <div class="field-group"><div class="field-label">Budget cible</div><input type="number" id="budget-cible" placeholder="400000"></div>
+  </div>
+  <div class="field-group">
+    <div class="field-label">État souhaité</div>
+    <div class="chips">
+      <div class="chip multi" data-group="etat" data-val="Clé en main / rénové">✨ Clé en main</div>
+      <div class="chip multi" data-group="etat" data-val="Rafraîchissement léger">🔨 Rafraîchissement</div>
+      <div class="chip multi" data-group="etat" data-val="Travaux importants ok">🏗️ Travaux ok</div>
+      <div class="chip multi" data-group="etat" data-val="Rénovation complète">♻️ Rénovation complète</div>
+    </div>
+  </div>
+  <div class="field-group">
+    <div class="field-label">Étage</div>
+    <div class="chips">
+      <div class="chip multi" data-group="etage" data-val="Rez-de-chaussée ok">RDC ok</div>
+      <div class="chip multi" data-group="etage" data-val="À partir du 1er étage">1er étage min</div>
+      <div class="chip multi" data-group="etage" data-val="Étages élevés préférés">Étages élevés</div>
+      <div class="chip multi" data-group="etage" data-val="Dernier étage souhaité">Dernier étage</div>
+      <div class="chip multi" data-group="etage" data-val="Indifférent">Indifférent</div>
+    </div>
+  </div>
+  <div class="field-group">
+    <div class="field-label">DPE accepté</div>
+    <div class="hint" style="margin-bottom:12px">Sélectionnez les classes énergétiques acceptables</div>
+    <div class="dpe-chips">
+      <div class="dpe-chip selected" data-dpe="A">A</div>
+      <div class="dpe-chip selected" data-dpe="B">B</div>
+      <div class="dpe-chip selected" data-dpe="C">C</div>
+      <div class="dpe-chip selected" data-dpe="D">D</div>
+      <div class="dpe-chip selected" data-dpe="E">E</div>
+      <div class="dpe-chip" data-dpe="F">F</div>
+      <div class="dpe-chip" data-dpe="G">G</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 3 — Options ══ -->
+<div class="section" id="sec3">
+  <div class="section-label">Étape 4 / 4</div>
+  <div class="section-title">Options &amp;<br><em>priorités</em></div>
+  <div class="section-desc">Équipements indispensables, souhaits et objectifs investisseur.</div>
+  <div class="field-group">
+    <div class="field-label">Options indispensables</div>
+    <div class="chips">
+      <div class="chip multi" data-group="must" data-val="Parking / garage">🚗 Parking</div>
+      <div class="chip multi" data-group="must" data-val="Terrasse ou balcon">🌿 Terrasse / balcon</div>
+      <div class="chip multi" data-group="must" data-val="Jardin">🌱 Jardin</div>
+      <div class="chip multi" data-group="must" data-val="Cave">📦 Cave</div>
+      <div class="chip multi" data-group="must" data-val="Luminosité / exposition sud">☀️ Luminosité / sud</div>
+      <div class="chip multi" data-group="must" data-val="Vue dégagée">🔭 Vue dégagée</div>
+      <div class="chip multi" data-group="must" data-val="Ascenseur">🛗 Ascenseur</div>
+      <div class="chip multi" data-group="must" data-val="Piscine">🏊 Piscine</div>
+      <div class="chip multi" data-group="must" data-val="Double vitrage">🪟 Double vitrage</div>
+      <div class="chip multi" data-group="must" data-val="Gardien / sécurité">🔐 Gardien</div>
+    </div>
+  </div>
+  <div class="field-group">
+    <div class="field-label">Options souhaitées</div>
+    <div class="chips">
+      <div class="chip multi" data-group="want" data-val="Parquet">🪵 Parquet</div>
+      <div class="chip multi" data-group="want" data-val="Cheminée">🔥 Cheminée</div>
+      <div class="chip multi" data-group="want" data-val="Cuisine ouverte">🍳 Cuisine ouverte</div>
+      <div class="chip multi" data-group="want" data-val="Dressing">👔 Dressing</div>
+      <div class="chip multi" data-group="want" data-val="Cellier / buanderie">🧺 Cellier</div>
+      <div class="chip multi" data-group="want" data-val="Pompe à chaleur">♨️ PAC</div>
+      <div class="chip multi" data-group="want" data-val="Interphone vidéo">📹 Vidéophone</div>
+    </div>
+  </div>
+  <div class="field-group">
+    <div class="field-label">Objectifs investisseur</div>
+    <div class="chips">
+      <div class="chip multi" data-group="invest" data-val="Rendement locatif brut >6%">📊 Rendement >6%</div>
+      <div class="chip multi" data-group="invest" data-val="Déficit foncier / travaux">🏗️ Déficit foncier</div>
+      <div class="chip multi" data-group="invest" data-val="Plus-value à la revente">📈 Plus-value</div>
+      <div class="chip multi" data-group="invest" data-val="Location courte durée">🏨 Courte durée</div>
+      <div class="chip multi" data-group="invest" data-val="Colocation">👥 Colocation</div>
+      <div class="chip multi" data-group="invest" data-val="LMNP">📋 LMNP</div>
+    </div>
+  </div>
+  <div class="field-group">
+    <div class="field-label">Informations complémentaires</div>
+    <textarea id="infos-plus" placeholder="Contexte particulier, contraintes bancaires, délai, co-acquéreur, situation personnelle..."></textarea>
+  </div>
+</div>
+
+<!-- ══ RÉSULTATS ══ -->
+<div class="section" id="sec-results">
+  <div class="synth-header">
+    <div class="tag">Mandat de recherche — Analyse IA</div>
+    <h2 id="r-nom">—</h2>
+    <div id="r-profil" style="margin-top:8px"></div>
+    <div class="meta">
+      <span id="r-date">—</span>
+      <span>Marine Chasseur Immobilier · Bordeaux</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('tab-recherche')">🔍 Recherche IA</button>
+    <button class="tab-btn" onclick="showTab('tab-annonce')">📋 Coller une annonce</button>
+    <button class="tab-btn" onclick="showTab('tab-synthese')">📄 Cahier des charges</button>
+  </div>
+
+  <!-- Tab recherche -->
+  <div class="tab-pane active" id="tab-recherche">
+    <!-- Bouton lancer -->
+    <div style="margin-bottom:24px" id="searchCta">
+      <button class="btn btn-primary" id="btnSearch" onclick="lancerRecherche()" style="width:100%;padding:18px;font-size:15px;border-radius:12px;letter-spacing:0.01em">
+        🔍 Lancer la recherche IA
+      </button>
+      <div style="text-align:center;margin-top:10px;font-size:12px;color:var(--muted)">
+        L'analyse dure environ 20–40 secondes selon le profil
+      </div>
+    </div>
+
+    <!-- Indicateur progression -->
+    <div class="search-loader" id="searchLoader">
+      <div class="loader-top">
+        <div class="loader-orb" id="loaderOrb">
+          <span class="loader-orb-icon" id="loaderOrbIcon">🔍</span>
+        </div>
+        <div>
+          <div class="loader-title" id="loaderTitle">Analyse en cours…</div>
+          <div class="loader-subtitle" id="loaderSubtitle">L'IA épluche le marché bordelais</div>
+        </div>
+      </div>
+
+      <div class="loader-global-bar">
+        <div class="loader-global-fill" id="globalFill"></div>
+      </div>
+
+      <div class="loader-steps">
+        <div class="loader-step" id="lstep0">
+          <div class="step-icon-wrap">📋</div>
+          <div class="step-content">
+            <div class="step-label">Lecture du cahier des charges</div>
+            <div class="step-detail" id="ldetail0">Analyse du profil client…</div>
+          </div>
+          <div class="step-check">✓</div>
+        </div>
+        <div class="loader-step" id="lstep1">
+          <div class="step-icon-wrap">📍</div>
+          <div class="step-content">
+            <div class="step-label">Cartographie des quartiers cibles</div>
+            <div class="step-detail" id="ldetail1">Évaluation de la tension marché…</div>
+          </div>
+          <div class="step-check">✓</div>
+        </div>
+        <div class="loader-step" id="lstep2">
+          <div class="step-icon-wrap">💰</div>
+          <div class="step-content">
+            <div class="step-label">Analyse budget vs. prix au m²</div>
+            <div class="step-detail" id="ldetail2">Comparaison avec les données DVF…</div>
+          </div>
+          <div class="step-check">✓</div>
+        </div>
+        <div class="loader-step" id="lstep3">
+          <div class="step-icon-wrap">🔎</div>
+          <div class="step-content">
+            <div class="step-label">Génération des requêtes de recherche</div>
+            <div class="step-detail" id="ldetail3">SeLoger, LeBonCoin, off-market…</div>
+          </div>
+          <div class="step-check">✓</div>
+        </div>
+        <div class="loader-step" id="lstep4">
+          <div class="step-icon-wrap">🏘️</div>
+          <div class="step-content">
+            <div class="step-label">Identification des alternatives</div>
+            <div class="step-detail" id="ldetail4">Quartiers limitrophes & budget élargi…</div>
+          </div>
+          <div class="step-check">✓</div>
+        </div>
+        <div class="loader-step" id="lstep5">
+          <div class="step-icon-wrap">⚠️</div>
+          <div class="step-content">
+            <div class="step-label">Points de vigilance & recommandations</div>
+            <div class="step-detail" id="ldetail5">Finalisation du rapport…</div>
+          </div>
+          <div class="step-check">✓</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ai-output loading" id="aiOutput" style="display:none"></div>
+
+    <!-- Bouton PDF — apparaît quand le rapport est prêt -->
+    <div id="pdf-bar" style="display:none;margin-bottom:24px">
+      <button onclick="exportPDF()" style="
+        display:flex;align-items:center;gap:10px;
+        padding:13px 28px;
+        background:var(--ink);color:var(--paper);
+        border:none;border-radius:4px;
+        font-family:'Jost',sans-serif;font-size:11px;font-weight:500;
+        letter-spacing:0.1em;text-transform:uppercase;
+        cursor:pointer;transition:all 0.2s;
+        margin-left:auto;
+      " onmouseover="this.style.background='var(--accent)'" onmouseout="this.style.background='var(--ink)'">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exporter en PDF
+      </button>
+    </div>
+
+    <div id="liens-directs" style="display:none">
+      <div style="font-size:10px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;margin-top:8px">Liens directs filtrés</div>
+      <div class="links-grid" id="linksGrid"></div>
+    </div>
+
+    <!-- ══ SÉLECTION D'ANNONCES ══ -->
+    <div id="selection-cta" style="display:none;margin-top:8px">
+      <div style="background:var(--cream);border:1px solid var(--line);border-radius:6px;padding:28px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px">
+        <div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;color:var(--ink);margin-bottom:4px">Sélection de biens</div>
+          <div style="font-size:13px;font-weight:300;color:var(--muted)">L'IA identifie 5 à 10 biens correspondant au cahier des charges avec fiches détaillées, scores, liens et contacts.</div>
+        </div>
+        <button onclick="lancerSelection()" style="flex-shrink:0;padding:14px 28px;background:var(--accent);color:var(--white);border:none;border-radius:4px;font-family:'Jost',sans-serif;font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap;transition:all 0.2s" onmouseover="this.style.background='#8f4422'" onmouseout="this.style.background='var(--accent)'" id="btnSelection">
+          Générer la sélection →
+        </button>
+      </div>
+    </div>
+
+    <!-- Loader sélection -->
+    <div id="selection-loader" style="display:none;background:var(--white);border:1px solid var(--line);border-radius:6px;padding:32px 36px;margin-top:16px">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+        <div id="selOrb" style="width:42px;height:42px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0">
+          <span style="font-size:16px;z-index:1">🏠</span>
+          <div style="position:absolute;inset:-4px;border-radius:50%;border:2px solid transparent;border-top-color:var(--accent);border-right-color:var(--accent);animation:spin 1s linear infinite" id="selOrbRing"></div>
+        </div>
+        <div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:400" id="selLoaderTitle">Recherche en cours…</div>
+          <div style="font-size:12px;font-weight:300;color:var(--muted);margin-top:2px" id="selLoaderSub">Identification des biens correspondants</div>
+        </div>
+      </div>
+      <div style="height:2px;background:var(--cream);border-radius:100px;overflow:hidden">
+        <div id="selFill" style="height:100%;background:var(--accent);width:0%;transition:width 0.8s cubic-bezier(.4,0,.2,1)"></div>
+      </div>
+      <div style="margin-top:16px;font-size:12px;font-weight:300;color:var(--muted);text-align:center" id="selStep">Analyse du cahier des charges…</div>
+    </div>
+
+    <!-- Fiches biens -->
+    <div id="fiches-container" style="display:none;margin-top:8px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;color:var(--ink)" id="fichesCount">Sélection</div>
+          <div style="font-size:12px;font-weight:300;color:var(--muted);margin-top:2px">Triés par score de compatibilité</div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button onclick="lancerSelection()" style="padding:10px 20px;background:transparent;border:1px solid var(--line);border-radius:3px;font-family:'Jost',sans-serif;font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);cursor:pointer;transition:all 0.2s" onmouseover="this.style.borderColor='var(--ink)';this.style.color='var(--ink)'" onmouseout="this.style.borderColor='var(--line)';this.style.color='var(--muted)'">↻ Regénérer</button>
+          <button onclick="exportSelectionPDF()" style="padding:10px 20px;background:var(--ink);color:var(--paper);border:none;border-radius:3px;font-family:'Jost',sans-serif;font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:all 0.2s" onmouseover="this.style.background='var(--accent)'" onmouseout="this.style.background='var(--ink)'">⬇ PDF dossier</button>
+        </div>
+      </div>
+      <div id="fiches-grid"></div>
+    </div>
+
+  </div><!-- /tab-recherche -->
+
+  <!-- Tab annonce -->
+  <div class="tab-pane" id="tab-annonce">
+    <div class="coller-zone">
+      <label>Coller le texte ou l'URL d'une annonce</label>
+      <textarea id="annonce-text" placeholder="Collez ici le texte complet de l'annonce (description, prix, surface, adresse, DPE...) ou l'URL SeLoger / LeBonCoin / agence locale.
+
+L'IA va analyser le bien et le comparer au cahier des charges de votre client."></textarea>
+      <div class="coller-actions">
+        <button class="btn btn-ghost" onclick="clearAnnonce()">Effacer</button>
+        <button class="btn btn-primary" onclick="analyserAnnonce()">Analyser ce bien →</button>
+      </div>
+    </div>
+    <div class="ai-output loading" id="annonceOutput" style="display:none"></div>
+    <div id="fiche-analysee" style="display:none"></div>
+  </div>
+
+  <!-- Tab synthèse -->
+  <div class="tab-pane" id="tab-synthese">
+    <div class="rc">
+      <div class="rc-head"><span>👤</span><h3>Client</h3></div>
+      <div class="rc-body" id="rs-client"></div>
+    </div>
+    <div class="rc">
+      <div class="rc-head"><span>📍</span><h3>Localisation</h3></div>
+      <div class="rc-body" id="rs-loc"></div>
+    </div>
+    <div class="rc">
+      <div class="rc-head"><span>🏠</span><h3>Le bien</h3></div>
+      <div class="rc-body" id="rs-bien"></div>
+    </div>
+    <div class="rc">
+      <div class="rc-head"><span>⭐</span><h3>Options &amp; priorités</h3></div>
+      <div class="rc-body" id="rs-options"></div>
+    </div>
+    <div style="margin-top:20px;display:flex;gap:12px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="editForm()">← Modifier</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimer PDF</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<!-- NAV -->
+<div class="nav-bar">
+  <button class="btn btn-ghost" id="btnPrev" onclick="prevStep()" style="visibility:hidden">← Retour</button>
+  <div class="nav-step-label" id="stepLabel">Étape <strong>1</strong> sur 4</div>
+  <button class="btn btn-primary" id="btnNext" onclick="nextStep()">Suivant →</button>
+</div>
+
+<script>
+const SECTIONS = ['sec0','sec1','sec2','sec3','sec-results'];
+let cur = 0;
+let cahier = {};
+
+// ── Init ── (appelé en fin de script, après toutes les définitions)
+function init(){
+  const dots = document.getElementById('stepDots');
+  SECTIONS.forEach((_,i)=>{
+    const d = document.createElement('div');
+    d.className='step-dot'+(i===0?' active':'');
+    d.id='dot'+i; dots.appendChild(d);
+  });
+  updateUI();
+  document.querySelectorAll('.chip:not(.multi)').forEach(c=>{
+    c.addEventListener('click',()=>{
+      document.querySelectorAll(`.chip[data-group="${c.dataset.group}"]:not(.multi)`).forEach(x=>x.classList.remove('selected'));
+      c.classList.toggle('selected');
+    });
+  });
+  document.querySelectorAll('.chip.multi').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('selected')));
+  document.querySelectorAll('.dpe-chip').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('selected')));
+}
+
+function updateUI(){
+  SECTIONS.forEach((id,i)=>document.getElementById(id).classList.toggle('active',i===cur));
+  document.getElementById('progressFill').style.width=(cur/(SECTIONS.length-1)*100)+'%';
+  SECTIONS.forEach((_,i)=>{
+    const d=document.getElementById('dot'+i);
+    if(!d)return;
+    d.className='step-dot'+(i<cur?' done':i===cur?' active':'');
+  });
+  const prev=document.getElementById('btnPrev'),next=document.getElementById('btnNext'),lbl=document.getElementById('stepLabel');
+  prev.style.visibility=cur===0?'hidden':'visible';
+  if(cur===SECTIONS.length-1){
+    next.style.display='none';
+    prev.textContent='← Modifier';
+    lbl.innerHTML='<strong>Résultats</strong>';
+  } else {
+    next.style.display='block';
+    next.textContent=cur===SECTIONS.length-2?'Générer →':'Suivant →';
+    lbl.innerHTML=`Étape <strong>${cur+1}</strong> sur 4`;
+  }
+}
+
+function nextStep(){
+  if(cur===SECTIONS.length-2) buildCahier();
+  if(cur<SECTIONS.length-1){ cur++; updateUI(); window.scrollTo({top:0,behavior:'smooth'}); }
+}
+function prevStep(){ if(cur>0){ cur--; updateUI(); window.scrollTo({top:0,behavior:'smooth'}); } }
+function editForm(){ cur=0; updateUI(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+// ── Helpers ──
+function v(id){ const e=document.getElementById(id); return e?e.value.trim():''; }
+function chips(g){ return [...document.querySelectorAll(`.chip[data-group="${g}"].selected`)].map(c=>c.dataset.val); }
+function dpe(){ return [...document.querySelectorAll('.dpe-chip.selected')].map(c=>c.dataset.dpe); }
+function fmt(n){ return n?parseInt(n).toLocaleString('fr-FR')+' €':''; }
+function row(k,val){ if(!val)return''; return `<div class="rc-row"><span class="rk">${k}</span><span class="rv">${val}</span></div>`; }
+
+// ── Build cahier des charges ──
+function buildCahier(){
+  cahier = {
+    prenom: v('prenom'), nom: v('nom'), email: v('email'), tel: v('tel'),
+    date: v('date-rdv')||new Date().toLocaleDateString('fr-FR'),
+    profil: chips('profil')[0]||'Non précisé',
+    quartiersPrio: v('q-prio'), quartiersOk: v('q-ok'), quartiersNon: v('q-non'),
+    proximite: chips('prox'),
+    typesBien: chips('type'), surfMin: v('surf-min'), surfMax: v('surf-max'),
+    pieces: v('pieces'), budgetMax: v('budget-max'), budgetCible: v('budget-cible'),
+    etat: chips('etat'), etage: chips('etage'), dpe: dpe(),
+    must: chips('must'), want: chips('want'), invest: chips('invest'),
+    infos: v('infos-plus')
+  };
+  // Header
+  document.getElementById('r-nom').textContent = `${cahier.prenom} ${cahier.nom}`;
+  document.getElementById('r-profil').innerHTML = `<span style="background:var(--accent-light);color:var(--accent);padding:4px 12px;border-radius:100px;font-size:12px;font-weight:500">${cahier.profil}</span>`;
+  document.getElementById('r-date').textContent = `RDV du ${cahier.date}`;
+  // Synthèse tab
+  buildSynthese();
+  // Liens
+  buildLiens();
+}
+
+function buildSynthese(){
+  let c='';
+  c+=row('Prénom / Nom',`${cahier.prenom} ${cahier.nom}`);
+  c+=row('Email',cahier.email); c+=row('Tél',cahier.tel); c+=row('Profil',cahier.profil);
+  document.getElementById('rs-client').innerHTML=c||'—';
+
+  let l='';
+  l+=row('Quartiers prioritaires',cahier.quartiersPrio);
+  l+=row('Quartiers acceptables',cahier.quartiersOk);
+  l+=row('Exclus',cahier.quartiersNon);
+  if(cahier.proximite.length) l+=row('Proximité',cahier.proximite.join(', '));
+  document.getElementById('rs-loc').innerHTML=l||'—';
+
+  let b='';
+  if(cahier.typesBien.length) b+=row('Type',cahier.typesBien.join(', '));
+  if(cahier.surfMin||cahier.surfMax) b+=row('Surface',`${cahier.surfMin||'—'} m² → ${cahier.surfMax||'sans limite'} m²`);
+  if(cahier.budgetMax) b+=row('Budget max',fmt(cahier.budgetMax));
+  if(cahier.budgetCible) b+=row('Budget cible',fmt(cahier.budgetCible));
+  if(cahier.budgetMax){
+    const p10=Math.round(parseInt(cahier.budgetMax)*1.1).toLocaleString('fr-FR');
+    const p20=Math.round(parseInt(cahier.budgetMax)*1.2).toLocaleString('fr-FR');
+    b+=row('Budget élargi (+10/+20%)',`${p10} € / ${p20} €`);
+  }
+  if(cahier.pieces) b+=row('Pièces min',cahier.pieces);
+  if(cahier.etage.length) b+=row('Étage',cahier.etage.join(', '));
+  if(cahier.etat.length) b+=row('État',cahier.etat.join(', '));
+  if(cahier.dpe.length) b+=row('DPE accepté',cahier.dpe.join(', '));
+  document.getElementById('rs-bien').innerHTML=b||'—';
+
+  let o='';
+  if(cahier.must.length) o+=`<div class="rc-row"><span class="rk">Indispensables</span><span class="rv">${cahier.must.map(x=>`<span class="crit crit-must">${x}</span>`).join('')}</span></div>`;
+  if(cahier.want.length) o+=`<div class="rc-row"><span class="rk">Souhaitées</span><span class="rv">${cahier.want.map(x=>`<span class="crit crit-want">${x}</span>`).join('')}</span></div>`;
+  if(cahier.invest.length) o+=`<div class="rc-row"><span class="rk">Objectifs investisseur</span><span class="rv">${cahier.invest.map(x=>`<span class="crit crit-want">${x}</span>`).join('')}</span></div>`;
+  document.getElementById('rs-options').innerHTML=o||'—';
+}
+
+function buildLiens(){
+  const q = cahier.quartiersPrio ? encodeURIComponent(cahier.quartiersPrio.split(',')[0].trim()+' Bordeaux') : encodeURIComponent('Bordeaux');
+  const pMin = cahier.surfMin||'';
+  const pMax = cahier.budgetMax||'';
+  const links = [
+    { logo:'🔵', name:'SeLoger', sub:'Appartements & maisons', url:`https://www.seloger.com/list.htm?types=1,2&places=[{cp:33000}]&surface=${pMin}&prix-max=${pMax}&tri=d_dt_crea` },
+    { logo:'🟠', name:'LeBonCoin', sub:'Particuliers & agences', url:`https://www.leboncoin.fr/recherche?category=9&locations=Bordeaux_33000&real_estate_type=1,2&price=min-${pMax}&square=min-${pMin}` },
+    { logo:'🟣', name:'Bien\'ici', sub:'Multi-sources agrégées', url:`https://www.bienici.com/recherche/achat/france/bordeaux?surface-min=${pMin}&prix-max=${pMax}` },
+    { logo:'🔴', name:'Logic-Immo', sub:'Réseau agences locales', url:`https://www.logic-immo.com/vente-immobilier-bordeaux,33000_1/options/orderBy=date` },
+  ];
+  document.getElementById('linksGrid').innerHTML = links.map(l=>`
+    <a href="${l.url}" target="_blank" class="link-card">
+      <div class="lc-logo">${l.logo}</div>
+      <div class="lc-name">${l.name}</div>
+      <div style="font-size:12px;color:var(--muted)">${l.sub}</div>
+      <div class="lc-badge">↗ Ouvrir avec filtres</div>
+    </a>
+  `).join('');
+  document.getElementById('liens-directs').style.display='block';
+}
+
+// ── Tabs ──
+function showTab(id){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ── Recherche IA avec progression animée ──
+const STEPS_CONFIG = [
+  { id:'lstep0', detail:'ldetail0', duree:1800,  texte:'Lecture du profil client…' },
+  { id:'lstep1', detail:'ldetail1', duree:4000,  texte:'Évaluation tension marché Bordeaux…' },
+  { id:'lstep2', detail:'ldetail2', duree:7000,  texte:'Prix au m² / cohérence budget…' },
+  { id:'lstep3', detail:'ldetail3', duree:11000, texte:'Construction des requêtes ciblées…' },
+  { id:'lstep4', detail:'ldetail4', duree:16000, texte:'Quartiers alternatifs & budget élargi…' },
+  { id:'lstep5', detail:'ldetail5', duree:22000, texte:'Finalisation du rapport…' },
+];
+
+let stepTimers = [];
+
+function startProgressAnimation(){
+  const fill = document.getElementById('globalFill');
+  const loaderTitle = document.getElementById('loaderTitle');
+  const loaderSubtitle = document.getElementById('loaderSubtitle');
+
+  // Reset toutes les étapes
+  STEPS_CONFIG.forEach(s => {
+    const el = document.getElementById(s.id);
+    el.className = 'loader-step';
+  });
+  fill.style.width = '0%';
+
+  // Animer chaque étape
+  STEPS_CONFIG.forEach((s, i) => {
+    const t1 = setTimeout(() => {
+      // Marquer l'étape précédente comme done
+      if(i > 0) document.getElementById(STEPS_CONFIG[i-1].id).className = 'loader-step done';
+      // Activer l'étape courante
+      document.getElementById(s.id).className = 'loader-step active';
+      document.getElementById(s.detail).textContent = s.texte;
+      // Avancer la barre globale
+      fill.style.width = ((i+1) / STEPS_CONFIG.length * 85) + '%';
+      // Mettre à jour le titre
+      const titres = ['Lecture du dossier…','Cartographie des quartiers…','Analyse financière…','Recherche ciblée…','Alternatives & élargissement…','Finalisation…'];
+      loaderTitle.textContent = titres[i];
+    }, s.duree);
+    stepTimers.push(t1);
+  });
+}
+
+function finishProgressAnimation(){
+  stepTimers.forEach(t => clearTimeout(t));
+  stepTimers = [];
+  // Marquer tout done
+  STEPS_CONFIG.forEach(s => document.getElementById(s.id).className = 'loader-step done');
+  document.getElementById('globalFill').style.width = '100%';
+  const orb = document.getElementById('loaderOrb');
+  orb.classList.add('done');
+  document.getElementById('loaderOrbIcon').textContent = '✓';
+  document.getElementById('loaderTitle').textContent = 'Analyse terminée !';
+  document.getElementById('loaderSubtitle').textContent = 'Résultats disponibles ci-dessous';
+  // Masquer le loader après 1.5s
+  setTimeout(() => {
+    document.getElementById('searchLoader').style.display = 'none';
+    // Remettre le bouton relancer
+    const cta = document.getElementById('searchCta');
+    cta.style.display = 'block';
+    const btn = document.getElementById('btnSearch');
+    btn.disabled = false;
+    btn.textContent = '🔄 Relancer la recherche';
+  }, 1500);
+}
+
+async function lancerRecherche(){
+  const btn = document.getElementById('btnSearch');
+  btn.disabled = true;
+
+  // Masquer le CTA, afficher le loader
+  document.getElementById('searchCta').style.display = 'none';
+  const loader = document.getElementById('searchLoader');
+  loader.style.display = 'block';
+  loader.classList.add('active');
+  // Reset orb
+  const orb = document.getElementById('loaderOrb');
+  orb.classList.remove('done');
+  document.getElementById('loaderOrbIcon').textContent = '🔍';
+
+  const out = document.getElementById('aiOutput');
+  out.style.display = 'block';
+  out.className = 'ai-output loading';
+  out.textContent = '';
+
+  startProgressAnimation();
+
+  const prompt = buildPromptRecherche();
+  await streamClaude(prompt, out, () => {
+    finishProgressAnimation();
+    out.className = 'ai-output';
+  });
+}
+
+function buildPromptRecherche(){
+  const c = cahier;
+  return `Tu es un expert chasseur immobilier à Bordeaux. Analyse ce cahier des charges et fournis une recherche structurée.
+
+CAHIER DES CHARGES CLIENT :
+- Client : ${c.prenom} ${c.nom}
+- Profil : ${c.profil}
+- Quartiers prioritaires : ${c.quartiersPrio}
+- Quartiers acceptables : ${c.quartiersOk||'non précisé'}
+- Quartiers exclus : ${c.quartiersNon||'aucun'}
+- Proximité souhaitée : ${c.proximite.join(', ')||'non précisé'}
+- Type de bien : ${c.typesBien.join(', ')||'non précisé'}
+- Surface : ${c.surfMin||'?'} m² à ${c.surfMax||'sans limite'} m²
+- Budget maximum : ${c.budgetMax ? parseInt(c.budgetMax).toLocaleString('fr-FR')+' €' : 'non précisé'}
+- Budget cible : ${c.budgetCible ? parseInt(c.budgetCible).toLocaleString('fr-FR')+' €' : 'non précisé'}
+- Pièces minimum : ${c.pieces||'non précisé'}
+- État souhaité : ${c.etat.join(', ')||'non précisé'}
+- DPE accepté : ${c.dpe.join(', ')||'tous'}
+- Options indispensables : ${c.must.join(', ')||'aucune'}
+- Options souhaitées : ${c.want.join(', ')||'aucune'}
+- Objectifs investisseur : ${c.invest.join(', ')||'aucun'}
+- Infos complémentaires : ${c.infos||'aucune'}
+
+Fournis une analyse structurée avec ces sections :
+
+## 🎯 Analyse du profil de recherche
+Synthèse en 3-4 phrases du profil client et des enjeux clés de la recherche.
+
+## 📍 Stratégie de recherche par quartier
+Pour chaque quartier prioritaire, donne : niveau de cohérence avec le budget, tension du marché, type de biens disponibles, opportunités off-market à surveiller.
+
+## 💰 Analyse budget / marché
+Prix moyen au m² dans les quartiers cibles à Bordeaux, cohérence du budget avec les critères, fourchette réaliste, budget élargi (+10% et +20%) et ce que ça débloque.
+
+## 🔍 Recommandations de recherche
+- 3 à 5 requêtes de recherche précises à lancer sur SeLoger et LeBonCoin (mots-clés exacts)
+- Signaux off-market à activer (types de biens, copropriétés à cibler, contacts)
+- Critères à assouplir si la recherche est trop restrictive
+
+## 🏘️ Quartiers alternatifs à explorer
+2-3 quartiers limitrophes non mentionnés mais cohérents avec le profil, avec justification.
+
+## ⚠️ Points de vigilance
+Alertes sur les critères potentiellement incompatibles ou tensions marché à anticiper.
+
+Réponds en français, de manière professionnelle et opérationnelle. Sois précis sur les prix au m² bordelais actuels.`;
+}
+
+// ── Analyser une annonce ──
+async function analyserAnnonce(){
+  const texte = document.getElementById('annonce-text').value.trim();
+  if(!texte){ alert('Collez d\'abord le texte ou l\'URL d\'une annonce.'); return; }
+
+  const out = document.getElementById('annonceOutput');
+  out.style.display='block'; out.className='ai-output loading'; out.textContent='';
+  document.getElementById('fiche-analysee').style.display='none';
+
+  const prompt = buildPromptAnnonce(texte);
+  await streamClaude(prompt, out, ()=>{
+    out.className='ai-output';
+  });
+}
+
+function buildPromptAnnonce(texte){
+  const c = cahier;
+  return `Tu es un expert chasseur immobilier à Bordeaux. Analyse cette annonce immobilière et compare-la au cahier des charges du client.
+
+CAHIER DES CHARGES :
+- Profil : ${c.profil}
+- Quartiers prioritaires : ${c.quartiersPrio}
+- Quartiers acceptables : ${c.quartiersOk||'non précisé'}
+- Quartiers exclus : ${c.quartiersNon||'aucun'}
+- Type : ${c.typesBien.join(', ')||'non précisé'}
+- Surface : ${c.surfMin||'?'} à ${c.surfMax||'sans limite'} m²
+- Budget max : ${c.budgetMax ? parseInt(c.budgetMax).toLocaleString('fr-FR')+' €' : 'non précisé'}
+- Options indispensables : ${c.must.join(', ')||'aucune'}
+- Options souhaitées : ${c.want.join(', ')||'aucune'}
+- DPE accepté : ${c.dpe.join(', ')||'tous'}
+- État souhaité : ${c.etat.join(', ')||'non précisé'}
+
+ANNONCE À ANALYSER :
+${texte}
+
+Fournis une analyse structurée :
+
+## 📋 Extraction des données du bien
+Prix, surface, quartier, pièces, étage, DPE, charges, état, options identifiées, contact/agence, lien source si disponible.
+
+## ✅ Matching avec le cahier des charges
+Score de compatibilité sur 10. Pour chaque critère du cahier des charges, indiquer : ✅ correspond / ⚠️ partiellement / ❌ ne correspond pas. Justification rapide.
+
+## 💰 Analyse prix
+Prix au m² de ce bien vs marché actuel du quartier. Bien positionné / surestimé / sous-estimé ? Marge de négociation estimée.
+
+## 🔎 Due diligence recommandée
+Points à vérifier : copropriété (charges, travaux votés), historique du bien, voisinage, exposition, vis-à-vis, SCI éventuelle, cadastre à consulter.
+
+## 📞 Contact & prochaines étapes
+Recommandation d'action : à contacter en priorité / à surveiller / à écarter. Argumentaire pour la prise de contact.
+
+Réponds de manière professionnelle, directe et opérationnelle.`;
+}
+
+// ── Rendu rapport structuré ──
+function renderRapport(text, container) {
+  container.innerHTML = '';
+  const sections = text.split(/\n(?=##\s)/);
+  sections.forEach(block => {
+    block = block.trim();
+    if(!block) return;
+    const titleMatch = block.match(/^##\s+(.+)/);
+    if(!titleMatch) {
+      if(block.length > 10) { const d=document.createElement('div'); d.className='rp-section'; d.innerHTML=`<div class="rp-section-body">${formatParagraphs(block)}</div>`; container.appendChild(d); }
+      return;
+    }
+    const rawTitle = titleMatch[1];
+    const body = block.replace(/^##\s+.+\n?/,'').trim();
+    const {icon,title} = parseTitle(rawTitle);
+    const section = document.createElement('div');
+    section.className = 'rp-section';
+    const tl = title.toLowerCase();
+    let bodyHTML = '';
+    if(tl.includes('quartier') && tl.includes('stratégie')) bodyHTML = renderQuartiers(body);
+    else if(tl.includes('budget')) bodyHTML = renderBudget(body);
+    else if(tl.includes('recommandation')) bodyHTML = renderRequetes(body);
+    else if(tl.includes('alternatif')) bodyHTML = renderAlternatives(body);
+    else if(tl.includes('vigilance')) bodyHTML = renderVigilance(body);
+    else bodyHTML = `<div class="rp-section-body">${formatParagraphs(body)}</div>`;
+    section.innerHTML = `<div class="rp-section-head"><span class="rp-section-icon">${icon}</span><span class="rp-section-title">${title}</span></div>${bodyHTML}`;
+    container.appendChild(section);
+  });
+}
+
+function parseTitle(raw) {
+  const emojis = ['🎯','📍','💰','🔍','🏘️','⚠️','✅','📋','🔎','📞'];
+  let icon = '◆', title = raw;
+  for(const e of emojis) { if(raw.includes(e)) { icon=e; title=raw.replace(e,'').trim(); break; } }
+  return {icon,title};
+}
+
+function formatParagraphs(text) {
+  return text.split('\n').filter(l=>l.trim()).map(l=>{
+    l = l.replace(/\*\*(.+?)\*\*/g,'<span class="rp-bold">$1</span>');
+    if(l.startsWith('- ')||l.startsWith('• ')) return `<div class="vigilance-item"><span>•</span><span>${l.slice(2)}</span></div>`;
+    return `<p class="rp-para">${l}</p>`;
+  }).join('');
+}
+
+function renderQuartiers(body) {
+  const blocks = body.split(/\n(?=\*\*[^*]+\*\*)/).filter(b=>b.trim());
+  if(blocks.length < 2) return `<div class="rp-section-body">${formatParagraphs(body)}</div>`;
+  const cards = blocks.map(block=>{
+    const nm = block.match(/\*\*(.+?)\*\*/); if(!nm) return '';
+    const name = nm[1];
+    const lines = block.replace(/\*\*.+?\*\*\n?/,'').split('\n').filter(l=>l.trim()&&l.startsWith('-'));
+    const tl = lines.find(l=>l.toLowerCase().includes('tension'))||'';
+    let tc='tension-med',tLabel='Modérée';
+    if(/très élevée|très forte/.test(tl.toLowerCase())){tc='tension-high';tLabel='Très élevée';}
+    else if(/élevée|forte/.test(tl.toLowerCase())){tc='tension-high';tLabel='Élevée';}
+    else if(/faible|basse/.test(tl.toLowerCase())){tc='tension-low';tLabel='Faible';}
+    const rows = lines.map(l=>{
+      const c=l.replace(/^-\s*/,'').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+      const ci=c.indexOf(':');
+      if(ci>0&&ci<30) return `<div class="quartier-row"><strong>${c.slice(0,ci)}</strong><span>${c.slice(ci+1).trim()}</span></div>`;
+      return `<div class="quartier-row"><span>${c}</span></div>`;
+    }).join('');
+    return `<div class="quartier-card"><div class="quartier-name">${name}<span class="tension-badge ${tc}">${tLabel}</span></div>${rows}</div>`;
+  }).join('');
+  return `<div class="rp-section-body"><div class="quartier-grid">${cards}</div></div>`;
+}
+
+function renderBudget(body) {
+  const lines = body.split('\n').filter(l=>l.trim());
+  const qLines = lines.filter(l=>/^\-/.test(l)&&/€\/m²|m²/.test(l));
+  let html = `<div class="rp-section-body">`;
+  if(qLines.length>0) {
+    html+=`<table class="budget-table"><thead><tr><th>Quartier</th><th>Prix / m²</th><th>Estimation</th><th>Cohérence</th></tr></thead><tbody>`;
+    qLines.forEach(l=>{
+      const c=l.replace(/^-\s*/,''); const ci=c.indexOf(':');
+      if(ci>0){
+        const q=c.slice(0,ci).trim().replace(/\*\*/g,'');
+        const d=c.slice(ci+1).trim();
+        const pm=d.match(/\d[\d\s]*[-–]\d[\d\s]*[k€€]/g)||[];
+        const tc=d.toLowerCase().includes('limit')||d.toLowerCase().includes('tendu')?'budget-mid':'budget-ok';
+        html+=`<tr><td><strong>${q}</strong></td><td>${pm[0]||''}</td><td>${pm[1]||d.slice(0,40)}</td><td class="${tc}">${tc==='budget-ok'?'✓ Cohérent':'⚠ Tendu'}</td></tr>`;
+      }
+    });
+    html+=`</tbody></table>`;
+  }
+  const rest=lines.filter(l=>!qLines.includes(l));
+  if(rest.length) html+=`<div style="margin-top:16px">${formatParagraphs(rest.join('\n'))}</div>`;
+  html+=`</div>`; return html;
+}
+
+function renderRequetes(body) {
+  const lines = body.split('\n').filter(l=>l.trim());
+  const req=[],off=[],ass=[];
+  let mode='req';
+  lines.forEach(l=>{
+    const ll=l.toLowerCase();
+    if(ll.includes('off-market')||ll.includes('signaux')){mode='off';return;}
+    if(ll.includes('assouplir')){mode='ass';return;}
+    const clean=l.replace(/^[\d]+\.\s*|^-\s*/,'').replace(/"/g,'');
+    if(clean.length<3) return;
+    if(mode==='req'&&(l.match(/^\d+\./)||l.startsWith('-'))) req.push(clean);
+    else if(mode==='off'&&l.startsWith('-')) off.push(clean);
+    else if(mode==='ass'&&l.startsWith('-')) ass.push(clean);
+  });
+  let html=`<div class="rp-section-body">`;
+  if(req.length){html+=`<div style="font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Requêtes plateformes</div><div class="requete-list">`;req.forEach((r,i)=>{html+=`<div class="requete-item"><span class="requete-num">${i+1}</span>${r}</div>`;});html+=`</div>`;}
+  if(off.length){html+=`<div style="font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 10px">Off-market</div><div class="vigilance-list">${off.map(l=>`<div class="vigilance-item" style="background:#f0f7f0;border-left-color:var(--green)"><span>🏠</span><span>${l}</span></div>`).join('')}</div>`;}
+  if(ass.length){html+=`<div style="font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 10px">Critères à assouplir</div><div class="vigilance-list">${ass.map(l=>`<div class="vigilance-item"><span>↔</span><span>${l}</span></div>`).join('')}</div>`;}
+  html+=`</div>`; return html;
+}
+
+function renderAlternatives(body) {
+  const blocks = body.split(/\n(?=\*\*[^*]+\*\*)/).filter(b=>b.trim());
+  if(blocks.length<2) return `<div class="rp-section-body">${formatParagraphs(body)}</div>`;
+  const cards = blocks.map(block=>{
+    const nm=block.match(/\*\*(.+?)\*\*/); if(!nm) return '';
+    const name=nm[1];
+    const rest=block.replace(/\*\*.+?\*\*[,:]?\s*/,'').trim();
+    const pm=rest.match(/\d[\d\s]*[-–]\d[\d\s]*€\/m²/);
+    const prix=pm?pm[0]:'';
+    const desc=rest.replace(pm?.[0]||'','').replace(/^[,\s:]+/,'').trim();
+    return `<div class="alt-card"><div style="font-size:22px;flex-shrink:0">🏘️</div><div><div class="alt-name">${name}</div>${prix?`<div class="alt-price">${prix}</div>`:''}<div class="alt-desc">${desc}</div></div></div>`;
+  }).join('');
+  return `<div class="rp-section-body"><div class="alt-grid">${cards}</div></div>`;
+}
+
+function renderVigilance(body) {
+  const lines = body.split('\n').filter(l=>l.trim()&&l.startsWith('-'));
+  if(!lines.length) return `<div class="rp-section-body">${formatParagraphs(body)}</div>`;
+  const items = lines.map(l=>`<div class="vigilance-item"><span>⚠️</span><span>${l.replace(/^-\s*/,'').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')}</span></div>`).join('');
+  return `<div class="rp-section-body"><div class="vigilance-list">${items}</div></div>`;
+}
+
+// ── API Claude via Netlify ──
+async function streamClaude(prompt, outputEl, onDone){
+  outputEl.innerHTML = '';
+  outputEl.className = 'ai-output loading';
+  outputEl.textContent = 'Analyse en cours…';
+  try {
+    const resp = await fetch('/api/claude', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({messages:[{role:'user',content:prompt}]})
+    });
+    if(!resp.ok){const err=await resp.json();outputEl.textContent='❌ Erreur : '+(err.error||JSON.stringify(err));if(onDone)onDone();return;}
+    const data = await resp.json();
+    if(data.error){outputEl.textContent='❌ Erreur API : '+JSON.stringify(data.error);if(onDone)onDone();return;}
+    outputEl.className = 'ai-output';
+    outputEl.textContent = '';
+    renderRapport(data.text||'', outputEl);
+    document.getElementById('pdf-bar').style.display = 'block';
+    document.getElementById('selection-cta').style.display = 'block';
+    if(onDone) onDone();
+  } catch(err){
+    outputEl.textContent='❌ Erreur de connexion : '+err.message;
+    if(onDone) onDone();
+  }
+}
+
+function clearAnnonce(){
+  document.getElementById('annonce-text').value='';
+  document.getElementById('annonceOutput').style.display='none';
+  document.getElementById('fiche-analysee').style.display='none';
+}
+
+
+// ── Mode démo : pré-remplit tout et saute à la recherche ──
+function modeDemo(){
+  // Étape 0 — Identité
+  document.getElementById('prenom').value = 'Sophie';
+  document.getElementById('nom').value = 'Mercier';
+  document.getElementById('email').value = 'sophie.mercier@gmail.com';
+  document.getElementById('tel').value = '06 12 34 56 78';
+  document.getElementById('date-rdv').value = new Date().toLocaleDateString('fr-FR');
+  selectChip('profil','Résidence principale');
+
+  // Étape 1 — Localisation
+  document.getElementById('q-prio').value = 'Chartrons, Saint-Pierre, Pey-Berland';
+  document.getElementById('q-ok').value = 'Victoire, Capucins, Saint-Michel';
+  document.getElementById('q-non').value = 'Mériadeck';
+  selectMultiChips('prox', ['Écoles / crèches','Transports en commun','Parcs / espaces verts']);
+
+  // Étape 2 — Bien
+  selectMultiChips('type', ['Appartement']);
+  document.getElementById('surf-min').value = '75';
+  document.getElementById('surf-max').value = '110';
+  document.getElementById('pieces').value = '3';
+  document.getElementById('budget-max').value = '480000';
+  document.getElementById('budget-cible').value = '430000';
+  selectMultiChips('etat', ['Clé en main / rénové','Rafraîchissement léger']);
+  selectMultiChips('etage', ['À partir du 1er étage']);
+  // DPE : A B C D E acceptés
+  document.querySelectorAll('.dpe-chip').forEach(c => {
+    c.classList.toggle('selected', ['A','B','C','D','E'].includes(c.dataset.dpe));
+  });
+
+  // Étape 3 — Options
+  selectMultiChips('must', ['Parking / garage','Terrasse ou balcon','Luminosité / exposition sud']);
+  selectMultiChips('want', ['Parquet','Cuisine ouverte','Cave']);
+  document.getElementById('infos-plus').value = 'Couple avec 2 enfants en bas âge. Besoin d\'être dans le secteur scolaire Chartrons-Grand Parc. Prêt bancaire validé à 480 000 €. Disponibilité pour visites : week-ends uniquement. Pas de syndic avec procédure judiciaire en cours.';
+
+  // Construire le cahier des charges et sauter directement aux résultats
+  buildCahier();
+  cur = SECTIONS.length - 1;
+  updateUI();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Flash visuel sur le bouton démo
+  const btn = document.getElementById('btnDemo');
+  btn.textContent = '✓ Démo chargée !';
+  btn.style.background = 'rgba(45,106,79,0.25)';
+  btn.style.borderColor = 'rgba(45,106,79,0.5)';
+  btn.style.color = '#9FE1CB';
+  setTimeout(() => {
+    btn.textContent = '⚡ Tester avec démo';
+    btn.style.background = 'rgba(196,98,45,0.18)';
+    btn.style.borderColor = 'rgba(196,98,45,0.5)';
+    btn.style.color = '#f0d9ce';
+  }, 2500);
+}
+
+function exportPDF(){
+  // Titre de l'onglet pendant l'impression
+  const original = document.title;
+  const nom = cahier.prenom && cahier.nom ? `${cahier.prenom}_${cahier.nom}` : 'rapport';
+  document.title = `Marine_Chasseur_${nom}_${new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')}`;
+  window.print();
+  document.title = original;
+}
+  document.querySelectorAll(`.chip[data-group="${group}"]`).forEach(c => {
+    c.classList.toggle('selected', c.dataset.val === val);
+  });
+}
+
+function selectMultiChips(group, vals){
+  document.querySelectorAll(`.chip[data-group="${group}"]`).forEach(c => {
+    c.classList.toggle('selected', vals.includes(c.dataset.val));
+  });
+}
+
+// ══ SÉLECTION D'ANNONCES ══
+
+let selectionData = [];
+
+function buildPromptSelection() {
+  const c = cahier;
+  return `Tu es un expert chasseur immobilier à Bordeaux. Génère une sélection de 7 biens immobiliers FICTIFS mais réalistes correspondant à ce cahier des charges.
+
+CAHIER DES CHARGES :
+- Client : ${c.prenom} ${c.nom} — ${c.profil}
+- Quartiers prioritaires : ${c.quartiersPrio}
+- Quartiers acceptables : ${c.quartiersOk||'non précisé'}
+- Type : ${c.typesBien.join(', ')||'appartement'}
+- Surface : ${c.surfMin||'?'} à ${c.surfMax||'sans limite'} m²
+- Budget max : ${c.budgetMax ? parseInt(c.budgetMax).toLocaleString('fr-FR')+' €' : 'non précisé'}
+- Options indispensables : ${c.must.join(', ')||'aucune'}
+- Options souhaitées : ${c.want.join(', ')||'aucune'}
+- DPE accepté : ${c.dpe.join(', ')||'tous'}
+- État : ${c.etat.join(', ')||'non précisé'}
+
+Génère exactement un objet JSON valide avec cette structure (sans markdown, sans commentaires, juste le JSON brut) :
+
+{
+  "biens": [
+    {
+      "id": 1,
+      "titre": "Appartement T4 avec terrasse — Chartrons",
+      "quartier": "Chartrons",
+      "adresse": "Rue Notre-Dame, 33000 Bordeaux",
+      "type": "Appartement",
+      "surface": 89,
+      "pieces": 4,
+      "chambres": 3,
+      "etage": "3ème étage",
+      "prix": 465000,
+      "prix_m2": 5225,
+      "dpe": "C",
+      "etat": "Rénové",
+      "options": ["Parking", "Terrasse 12m²", "Cave", "Double vitrage"],
+      "manquant": ["Ascenseur"],
+      "score": 8,
+      "descriptif": "Bel appartement haussmannien entièrement rénové en 2021. Parquet ancien, moulures préservées, cuisine ouverte sur séjour de 35m². Terrasse plein sud. Parking sécurisé en sous-sol.",
+      "source": "SeLoger",
+      "ref": "SL-33-289471",
+      "contact_nom": "Cabinet Chartrons Immobilier",
+      "contact_tel": "05 56 44 12 34",
+      "contact_email": "contact@chartrons-immo.fr",
+      "agent": "Sophie Martin",
+      "url_annonce": "https://www.seloger.com/list.htm?types=1&places=[{cp:33000}]&surface=80-100&prix-max=480000",
+      "url_seloger": "https://www.seloger.com/list.htm?types=1&places=[{cp:33000}]&surface=80-100&prix-max=480000",
+      "url_lbc": "https://www.leboncoin.fr/recherche?category=9&locations=Bordeaux_33000&real_estate_type=1&price=min-480000&square=min-80",
+      "url_dvf": "https://app.dvf.etalab.gouv.fr/?lon=-0.5722&lat=44.8637&zoom=15",
+      "url_pappers": "https://www.pappers.fr/",
+      "recommandation": "prioritaire",
+      "photo_type": "apartment_luxury"
+    }
+  ]
+}
+
+Génère 7 biens variés : mix de quartiers prioritaires et acceptables, différents niveaux de score (6 à 9), sources variées (SeLoger, LeBonCoin, Logic-Immo, agence locale), prix cohérents avec le marché bordelais 2024-2025.
+Pour recommandation : "prioritaire" (score 8-9), "surveiller" (score 6-7), "ecarter" (score < 6).
+Pour photo_type utilise : "apartment_luxury", "apartment_modern", "apartment_classic", "house_garden", "loft_industrial".
+Les URLs doivent être de vraies URLs fonctionnelles SeLoger/LBC pré-filtrées avec les critères du client.
+Réponds UNIQUEMENT avec le JSON, rien d'autre.`;
+}
+
+const PHOTO_MAP = {
+  'apartment_luxury':   'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&q=80',
+  'apartment_modern':   'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600&q=80',
+  'apartment_classic':  'https://images.unsplash.com/photo-1484154218962-a197022b5858?w=600&q=80',
+  'house_garden':       'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&q=80',
+  'loft_industrial':    'https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=600&q=80',
+  'apartment_terrace':  'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=600&q=80',
+};
+
+function scoreColor(s) {
+  if(s >= 8) return '#2d5a3d';
+  if(s >= 6) return '#7a4a00';
+  return '#9e2a2a';
+}
+function scoreBarColor(s) {
+  if(s >= 8) return 'var(--green)';
+  if(s >= 6) return '#c9a84c';
+  return 'var(--red)';
+}
+function recoClass(r) {
+  if(r === 'prioritaire') return 'reco-prio';
+  if(r === 'surveiller') return 'reco-watch';
+  return 'reco-skip';
+}
+function recoLabel(r) {
+  if(r === 'prioritaire') return '★ À contacter en priorité';
+  if(r === 'surveiller') return '◎ À surveiller';
+  return '○ À écarter';
+}
+
+function renderFiche(b) {
+  const photo = PHOTO_MAP[b.photo_type] || PHOTO_MAP['apartment_modern'];
+  const prixFmt = parseInt(b.prix).toLocaleString('fr-FR') + ' €';
+  const prixM2Fmt = parseInt(b.prix_m2).toLocaleString('fr-FR') + ' €/m²';
+  const pct = (b.score / 10 * 100).toFixed(0);
+
+  const optionsOk = (b.options||[]).map(o =>
+    `<span class="critere-tag critere-ok">${o}</span>`).join('');
+  const optionsWarn = (b.manquant||[]).map(o =>
+    `<span class="critere-tag critere-nok">${o}</span>`).join('');
+
+  return `
+  <div class="fiche-bien">
+    <div class="fiche-photo-row">
+      <img src="${photo}" class="fiche-photo" alt="${b.titre}" onerror="this.style.display='none'">
+      <div class="fiche-main">
+        <div class="fiche-header">
+          <div class="fiche-titre">${b.titre}</div>
+          <span class="fiche-source-badge">${b.source} · ${b.ref||''}</span>
+        </div>
+        <div>
+          <div class="fiche-prix">${prixFmt}</div>
+          <div class="fiche-prix-m2">${prixM2Fmt} · ${b.surface} m² · ${b.pieces} pièces · ${b.etage||''}</div>
+        </div>
+        <div class="fiche-meta-row">
+          <div class="fiche-meta-item"><span>📍</span>${b.quartier}</div>
+          <div class="fiche-meta-item"><span>🏠</span>${b.type}</div>
+          <div class="fiche-meta-item"><span>🔋</span>DPE ${b.dpe}</div>
+          <div class="fiche-meta-item"><span>✨</span>${b.etat}</div>
+        </div>
+        <div class="fiche-score-row">
+          <div class="score-ring score-${b.score}" style="color:${scoreColor(b.score)}">${b.score}/10</div>
+          <div class="score-bar-wrap">
+            <div class="score-bar-label"><span>Compatibilité cahier des charges</span><span>${pct}%</span></div>
+            <div class="score-bar-track"><div class="score-bar-fill" style="width:${pct}%;background:${scoreBarColor(b.score)}"></div></div>
+          </div>
+        </div>
+        <div class="fiche-criteres">${optionsOk}${optionsWarn}</div>
+        <div class="fiche-desc">${b.descriptif}</div>
+        <span class="reco-badge ${recoClass(b.recommandation)}">${recoLabel(b.recommandation)}</span>
+      </div>
+    </div>
+    <div class="fiche-footer">
+      <div class="fiche-footer-cell">
+        <div class="fiche-footer-label">Contact</div>
+        <div class="fiche-footer-value">
+          ${b.agent ? `<strong>${b.agent}</strong><br>` : ''}
+          ${b.contact_nom||''}<br>
+          ${b.contact_tel ? `<a href="tel:${b.contact_tel}">${b.contact_tel}</a>` : ''}
+          ${b.contact_email ? `<br><a href="mailto:${b.contact_email}">${b.contact_email}</a>` : ''}
+        </div>
+      </div>
+      <div class="fiche-footer-cell">
+        <div class="fiche-footer-label">Annonce</div>
+        <div class="fiche-footer-value">
+          <div class="ext-links">
+            <a href="${b.url_seloger||b.url_annonce||'#'}" target="_blank" class="ext-link">SeLoger ↗</a>
+            <a href="${b.url_lbc||'#'}" target="_blank" class="ext-link">LeBonCoin ↗</a>
+          </div>
+        </div>
+      </div>
+      <div class="fiche-footer-cell">
+        <div class="fiche-footer-label">Due diligence</div>
+        <div class="fiche-footer-value">
+          <div class="ext-links">
+            <a href="${b.url_dvf||'https://app.dvf.etalab.gouv.fr'}" target="_blank" class="ext-link">DVF ↗</a>
+            <a href="${b.url_pappers||'https://www.pappers.fr'}" target="_blank" class="ext-link">Pappers ↗</a>
+            <a href="https://www.cadastre.gouv.fr" target="_blank" class="ext-link">Cadastre ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+let selTimers = [];
+
+async function lancerSelection() {
+  document.getElementById('selection-cta').style.display = 'none';
+  document.getElementById('fiches-container').style.display = 'none';
+  const loader = document.getElementById('selection-loader');
+  loader.style.display = 'block';
+
+  // Animation étapes
+  const steps = [
+    [1500,  20, 'Analyse du cahier des charges…'],
+    [4000,  40, 'Recherche sur SeLoger & LeBonCoin…'],
+    [8000,  60, 'Évaluation des correspondances…'],
+    [13000, 75, 'Scoring & classement…'],
+    [18000, 88, 'Génération des fiches détaillées…'],
+  ];
+  selTimers.forEach(t => clearTimeout(t));
+  selTimers = [];
+  document.getElementById('selFill').style.width = '5%';
+  steps.forEach(([ms, pct, txt]) => {
+    const t = setTimeout(() => {
+      document.getElementById('selFill').style.width = pct + '%';
+      document.getElementById('selStep').textContent = txt;
+    }, ms);
+    selTimers.push(t);
+  });
+
+  try {
+    const resp = await fetch('/api/claude', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: [{ role: 'user', content: buildPromptSelection() }] })
+    });
+    const data = await resp.json();
+    const raw = (data.text || '').replace(/```json|```/g, '').trim();
+
+    let parsed;
+    try { parsed = JSON.parse(raw); }
+    catch(e) {
+      // Tentative de récupération si JSON partiel
+      const match = raw.match(/\{[\s\S]*\}/);
+      if(match) parsed = JSON.parse(match[0]);
+      else throw new Error('JSON invalide');
+    }
+
+    selectionData = parsed.biens || [];
+    selTimers.forEach(t => clearTimeout(t));
+    document.getElementById('selFill').style.width = '100%';
+    document.getElementById('selLoaderTitle').textContent = 'Sélection prête !';
+    document.getElementById('selStep').textContent = `${selectionData.length} biens identifiés`;
+
+    setTimeout(() => {
+      loader.style.display = 'none';
+      afficherFiches();
+    }, 800);
+
+  } catch(err) {
+    loader.style.display = 'none';
+    document.getElementById('selection-cta').style.display = 'block';
+    alert('Erreur lors de la génération : ' + err.message);
+  }
+}
+
+function afficherFiches() {
+  const container = document.getElementById('fiches-container');
+  const grid = document.getElementById('fiches-grid');
+  const count = document.getElementById('fichesCount');
+
+  const sorted = [...selectionData].sort((a,b) => b.score - a.score);
+  grid.innerHTML = sorted.map(b => renderFiche(b)).join('');
+  count.textContent = `${sorted.length} biens sélectionnés`;
+  container.style.display = 'block';
+  container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function exportSelectionPDF() {
+  const original = document.title;
+  const nom = cahier.prenom && cahier.nom ? `${cahier.prenom}_${cahier.nom}` : 'selection';
+  document.title = `Sélection_Biens_${nom}_${new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')}`;
+  // Masquer temporairement tout sauf les fiches
+  const toHide = ['searchCta','searchLoader','pdf-bar','liens-directs','selection-cta','aiOutput'];
+  toHide.forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.dataset.wasDisplay = el.style.display, el.style.display = 'none';
+  });
+  window.print();
+  toHide.forEach(id => {
+    const el = document.getElementById(id);
+    if(el && el.dataset.wasDisplay !== undefined) el.style.display = el.dataset.wasDisplay;
+  });
+  document.title = original;
+}
+
+// ── Lancement après toutes les définitions ──
+init();
+</script>
+</body>
+</html>
